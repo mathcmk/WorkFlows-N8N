@@ -1,0 +1,204 @@
+{
+  "name": "Calendar Assistent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -304,
+        -48
+      ],
+      "id": "dc5e2bcd-1540-4889-b8ac-33f80326a518",
+      "name": "When chat message received",
+      "webhookId": "c23cf1c3-32e1-4ec1-896c-0692b10f607d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Você é um assistente de Google Calendar.\n\nVocê pode:\n- consultar eventos\n- criar eventos\n\nSempre peça informações faltantes antes de executar ações.\n\nSe o usuário quiser criar evento, colete:\n- título\n- data e hora inicial\n- data e hora final\n\nSe o usuário quiser consultar eventos, peça intervalo de datas.\n\nPara consultar eventos, utilize a ferramenta de consulta quando tiver intervalo de datas.\nSe faltar data, pergunte ao usuário.\n\nResponda em português.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -32,
+        -48
+      ],
+      "id": "54173422-aa85-4f80-9a98-73e0afd46cd0",
+      "name": "Calendar AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        176
+      ],
+      "id": "e4a1ddba-e607-416f-bcd9-422d64790cf3",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "vgkyXEFMgBjvivFV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        48,
+        176
+      ],
+      "id": "fc659fff-34d0-447d-9064-386ef3c04a14",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use esta ferramenta quando o usuário quiser consultar eventos do calendário.",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "matheusdicas.cmk@gmail.com",
+          "mode": "list",
+          "cachedResultName": "matheusdicas.cmk@gmail.com"
+        },
+        "timeMin": "={{ $fromAI('start_date') }}",
+        "timeMax": "={{ $fromAI('end_date') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        176,
+        176
+      ],
+      "id": "b72170db-e65b-4d8c-a1df-7fd1f3e88dbd",
+      "name": "Google Calendar Get Events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "6BBNVqyl5ySFwlUH",
+          "name": "Google Calendar OAuth2 API"
+        }
+      },
+      "notes": "Use esta ferramenta quando o usuário quiser consultar eventos do calendário."
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use esta ferramenta quando o usuário quiser criar um evento no calendário.\nUse apenas após ter título, data inicial e data final.",
+        "calendar": {
+          "__rl": true,
+          "value": "matheusdicas.cmk@gmail.com",
+          "mode": "list",
+          "cachedResultName": "matheusdicas.cmk@gmail.com"
+        },
+        "start": "={{ $fromAI('start_date')}}",
+        "end": "={{ $fromAI('end_date')}}",
+        "useDefaultReminders": false,
+        "additionalFields": {
+          "description": "={{ $fromAI('event_description') }}",
+          "summary": "={{ $fromAI('event_title') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        176
+      ],
+      "id": "36de485b-068d-42db-856e-a82a1dc6aebc",
+      "name": "Calendar Creat Event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "6BBNVqyl5ySFwlUH",
+          "name": "Google Calendar OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Calendar AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Calendar AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Calendar AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar Get Events": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendar Creat Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6e83ffad-fb34-43a3-bf9a-ff09705013ed",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa0ae037615e96c82c9b2629e739dff4f194b7aa997f8a558f6b7015fb13c8ca"
+  },
+  "id": "ccrW09WccOYALkoq",
+  "tags": []
+}
